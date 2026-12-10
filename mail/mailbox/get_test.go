@@ -43,3 +43,17 @@ func TestGet(t *testing.T) {
 		assert.Equal(t, expected, string(data))
 	})
 }
+
+func TestMailboxMetadata(t *testing.T) {
+	var m Mailbox
+	err := json.Unmarshal([]byte(`{"id":"a","privateMetadata":{"example.com":{"color":"#ff8800"}},"metadata":{}}`), &m)
+	assert.NoError(t, err)
+	assert.JSONEq(t, `{"color":"#ff8800"}`, string(m.PrivateMetadata["example.com"]))
+	assert.Empty(t, m.Metadata)
+
+	// Unset metadata stays off the wire, so a create or update never replaces
+	// another client's namespaces.
+	data, err := json.Marshal(&Mailbox{Name: "Inbox"})
+	assert.NoError(t, err)
+	assert.Equal(t, `{"name":"Inbox"}`, string(data))
+}

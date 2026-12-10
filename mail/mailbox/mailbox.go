@@ -1,6 +1,10 @@
 package mailbox
 
-import "git.sr.ht/~rockorager/go-jmap"
+import (
+	"encoding/json"
+
+	"git.sr.ht/~rockorager/go-jmap"
+)
 
 func init() {
 	jmap.RegisterMethod("Mailbox/get", newGetResponse)
@@ -35,6 +39,13 @@ type Mailbox struct {
 	Rights *Rights `json:"myRights,omitempty"`
 
 	IsSubscribed bool `json:"isSubscribed,omitempty"`
+
+	// Object metadata (draft-ietf-jmap-metadata), keyed by namespace. Each
+	// value is that namespace's JSON object, left for its owner to decode.
+	// Requires the urn:ietf:params:jmap:metadata capability.
+	Metadata map[string]json.RawMessage `json:"metadata,omitempty"`
+
+	PrivateMetadata map[string]json.RawMessage `json:"privateMetadata,omitempty"`
 }
 
 // Access Control Lists (ACLs)
